@@ -1,5 +1,5 @@
 /* 오프라인 캐시. 앱 파일을 고치면 VERSION 숫자를 올려야 휴대폰에 새 버전이 반영됩니다. */
-const VERSION = "toeic-daily-v2.6.0";
+const VERSION = "toeic-daily-v2.7.0";
 const FILES = ["./", "index.html", "styles.css", "jua-sub.woff2", "gram.js", "diag.js", "p5o.js", "p5a.js", "p5b.js", "p5c.js", "p5v.js", "p5h.js", "err.js", "p6.js", "p6b.js", "p7.js", "p7b.js", "p7c.js", "p7h.js", "words.js", "extra.js", "app.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 

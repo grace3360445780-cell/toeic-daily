@@ -308,11 +308,15 @@ h1, h2, .opt { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 
 /* ---------- 문법 도표 ---------- */
-.dmap { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.dmap::-webkit-scrollbar { display: none; }
-.dtile { flex: 0 0 230px; scroll-snap-align: start; display: flex; gap: 10px; align-items: center; background: var(--paper); border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; color: inherit; text-decoration: none; }
+.dmap { display: grid; gap: 10px; }
+.dtile { display: flex; gap: 10px; align-items: center; background: var(--paper); border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; color: inherit; text-decoration: none; }
 .dtile b { display: block; font-size: .98rem; line-height: 1.3; }
 .dtile .tiny { display: block; line-height: 1.35; margin-top: 2px; }
+.dnos { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+.dnos i { font-style: normal; font-size: .7rem; color: var(--muted); border: 1.5px solid var(--line); border-radius: 7px; padding: 0 6px; }
+.dstart { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; border-color: var(--edge); }
+.dstart > span { flex: 1; } .dstart b { display: block; font-size: 1.1rem; } .dstart .lbl { color: var(--deep); }
+.dstart .ic { color: var(--muted); }
 .dth { flex: 0 0 48px; width: 48px; height: 48px; }
 .dth-s { width: 24px; height: 24px; flex: 0 0 24px; }
 .drel { margin: -4px 0 14px; }
@@ -375,7 +379,7 @@ h1, h2, .opt { overflow-wrap: anywhere; }
 @media (hover: hover) { .dtile:hover, .dunit:hover { border-color: var(--edge); } }
 
 @media (min-width: 768px) {
-  .dmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; overflow: visible; margin: 0; padding: 0; }
+  .dmap { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
   .dtile { padding: 12px 14px; }
   .dcards { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
   .dunits { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }

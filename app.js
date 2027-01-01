@@ -20,7 +20,7 @@
   const P7 = Object.fromEntries((window.TP7 || []).map(s => [s.id, s]));
   const P7SETS = (window.TP7 || []).map(s => ({ id: s.id, kind: s.kind, hard: !!s.hard, items: s.qs.map(([q, o, a, why, cat], k) => ({ type: "p7", id: s.id + "-" + (k + 1), sid: s.id, k, unit: "p7", q, o, a, why, cat })) }));
   const PQ6 = P6SETS.flatMap(s => s.items), PQ7 = P7SETS.flatMap(s => s.items);
-  const DG = window.TDIAG || [], DGI = Object.fromEntries(DG.map(d => [d.id, d]));
+  const DG = (window.TDIAG || []).slice().sort((a, b) => (a.st || 0) - (b.st || 0)), DGI = Object.fromEntries(DG.map(d => [d.id, d]));
   const ITEM = Object.fromEntries(QS.concat(ES, PQ6, PQ7).map(x => [x.id, x]));
   const KEY = "toeic-daily-v2", OLDKEY = "toeic-daily-v1";
   const INT = [1, 3, 7, 16, 35, 90];
@@ -109,6 +109,7 @@
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     next: '<path d="M9 5l7 7-7 7"/>',
+    diag: '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M9.8 9.8L6.4 6.4M14.2 9.8l3.4-3.4M9.8 14.2l-3.4 3.4M14.2 14.2l3.4 3.4"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
@@ -174,7 +175,7 @@
   function sheet(html) { const sh = $("#sheet"); sh.innerHTML = `<div class="scrim" data-act="close-sheet"></div><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`; sh.classList.add("open"); }
   function closeSheet() { const sh = $("#sheet"); sh.classList.remove("open"); sh.innerHTML = ""; }
   function nav(active) {
-    const items = [["home", "홈", "home"], ["grammar", "문법", "book"], ["quiz", "문제", "quiz"], ["notes", "노트", "note"]];
+    const items = [["home", "홈", "home"], ["grammar", "문법", "book"], ["charts", "도표", "diag"], ["quiz", "문제", "quiz"], ["notes", "노트", "note"]];
     const wc = Object.keys(S.wrong).filter(id => ITEM[id]).length;
     return `<nav class="tabbar"><div class="rail-logo">${hamster("happy", "rail-ham")}</div>${items.map(([r, label, icon]) => `<a href="#${r}" class="${active === r ? "on" : ""}">${svg(icon)}<span>${label}</span>${r === "notes" && wc ? `<b class="badge">${wc > 99 ? "99+" : wc}</b>` : ""}</a>`).join("")}
       <button class="rail-gear" data-act="settings" aria-label="설정">${svg("gear")}<span>설정</span></button></nav>`;
@@ -279,8 +280,6 @@
       <header class="top"><h1>문법</h1></header>
       <p class="small muted" style="margin:0 4px 6px">단원을 누르면 설명과 규칙이 나와요. 연습에서 80% 이상 맞히면 1, 3, 7, 16, 35일 뒤에 복습 알림이 와요.</p>
       ${S.g.d ? "" : `<button class="btn block primary" data-act="diag">진단 테스트로 시작하기 (22문제)</button>`}
-      ${DG.length ? `<div class="stagehead">도표로 한눈에 <i>${DG.length}개 · 여러 단원을 묶어서</i></div>
-        <div class="dmap">${DG.map(d => `<a class="dtile" href="#chart/${d.id}">${drawn(d.th, "dth")}<span><b>${esc(d.t)}</b><span class="tiny muted">${esc(d.d)}</span></span></a>`).join("")}</div>` : ""}
       ${G.stages.map(([st, name]) => `<div class="stagehead">${st}단계 ${esc(name)} <i>${UNITS.filter(u => u.st === st).length}단원</i></div>
         <div class="umap">${UNITS.filter(u => u.st === st).map(u => { const s = unitState(u.id); return `<a class="utile" href="#unit/${u.id}"><span class="no">${u.id.slice(1)}</span><b>${esc(u.t)}</b><span class="tiny muted">${esc(u.d)}</span><span class="st ${due.has(u.id) ? "due" : s}">${due.has(u.id) ? "오늘 복습" : STATE[s]}</span></a>`; }).join("")}</div>`).join("")}
       ${S.g.d ? `<button class="btn block" data-act="diag" style="margin-top:16px">진단 테스트 다시 보기</button>` : ""}`);
@@ -319,14 +318,24 @@
     if (b.type === "flow") return `<div class="flow">${b.steps.map(s => `<div class="fstep"><div class="fq">${md(s.q)}</div><div class="fopts">${s.opts.map(([a, r]) => `<div class="fopt"><span class="fa">${md(a)}</span><span class="fr">${md(r)}</span></div>`).join("")}</div></div>${s.go ? `<div class="fgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg><span>${md(s.go)}</span></div>` : ""}`).join("")}${b.end ? `<div class="fend">${md(b.end)}</div>` : ""}</div>`;
     if (b.type === "table") return `<div class="tscroll"><table class="gtable dtable ${b.head.length > 3 ? "wide" : ""}"><thead><tr>${b.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map((c, i) => i === 0 && b.rh !== false ? `<th scope="row">${mdl(c)}</th>` : `<td>${mdl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     if (b.type === "cards") return `<div class="dcards">${b.items.map(c => `<div class="dcard"><h3>${esc(c.t)}</h3>${c.d ? `<p class="tiny muted">${esc(c.d)}</p>` : ""}<ul>${c.list.map(x => `<li>${md(x)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+    if (b.type === "links") return `<div class="drel-row">${b.ids.filter(i => DGI[i]).map(i => `<a class="btn small" href="#chart/${i}">${drawn(DGI[i].th, "dth-s")}${esc(DGI[i].t)}</a>`).join("")}</div>`;
     if (b.type === "note") return `<ul class="tips">${b.items.map(x => `<li>${md(x)}</li>`).join("")}</ul>`;
     return "";
+  }
+  const dtile = d => `<a class="dtile" href="#chart/${d.id}">${drawn(d.th, "dth")}<span><b>${esc(d.t)}</b><span class="tiny muted">${esc(d.d)}</span><span class="dnos">${d.units.filter(u => U[u]).map(u => `<i>${u.slice(1)}</i>`).join("")}</span></span></a>`;
+  function viewCharts() {
+    const first = DG.filter(d => !d.st);
+    page("charts", `
+      <header class="top"><h1>도표</h1></header>
+      <p class="small muted" style="margin:0 4px 10px">여러 단원을 한 장으로 묶은 정리예요. 숫자는 연결된 문법 단원이에요. 단원을 공부한 날 그 도표를 한 번, Part 5를 틀리면 그 유형의 도표 순서대로 다시 풀어 보세요.</p>
+      ${first.map(d => `<a class="card dstart" href="#chart/${d.id}">${drawn(d.th, "dth")}<span><span class="lbl">여기서 시작</span><b>${esc(d.t)}</b><span class="small muted">${esc(d.d)}</span></span>${svg("next")}</a>`).join("")}
+      ${G.stages.map(([st, name]) => { const ds = DG.filter(d => d.st === st); return ds.length ? `<div class="stagehead">${st}단계 ${esc(name)} <i>${ds.length}개</i></div><div class="dmap">${ds.map(dtile).join("")}</div>` : ""; }).join("")}`);
   }
   function viewChart(id) {
     const d = DGI[id]; if (!d) { location.hash = "#grammar"; return; }
     const k = DG.indexOf(d), prev = DG[(k + DG.length - 1) % DG.length], nxt = DG[(k + 1) % DG.length];
-    page("grammar", `
-      <header class="top"><a class="iconbtn" href="#grammar" aria-label="뒤로">${svg("back")}</a><h1>${esc(d.t)}</h1><span style="width:42px"></span></header>
+    page("charts", `
+      <header class="top"><a class="iconbtn" href="#charts" aria-label="뒤로">${svg("back")}</a><h1>${esc(d.t)}</h1><span style="width:42px"></span></header>
       <p class="muted" style="text-align:center;margin:0 0 12px">${esc(d.d)}</p>
       ${d.blocks.map(b => b.type === "note" ? `<div class="tip dnote"><span class="lbl">꼭 기억할 것</span>${dgBlock(b)}</div>` : `<section class="card dblock">${b.cap ? `<h2>${esc(b.cap)}</h2>` : ""}${dgBlock(b)}</section>`).join("")}
       <section class="card"><h2>관련 단원</h2><div class="dunits">${d.units.filter(u => U[u]).map(u => `<a class="dunit" href="#unit/${u}"><span class="no">${u.slice(1)}</span><b>${esc(U[u].t)}</b><span class="st ${unitState(u)}">${STATE[unitState(u)]}</span></a>`).join("")}</div></section>
@@ -805,6 +814,7 @@
     switch (r) {
       case "grammar": viewGrammar(); break;
       case "unit": viewUnit(a); break;
+      case "charts": viewCharts(); break;
       case "chart": viewChart(a); break;
       case "quiz": viewQuiz(); break;
       case "run": viewRun(); break;
