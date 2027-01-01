@@ -20,6 +20,7 @@
   const P7 = Object.fromEntries((window.TP7 || []).map(s => [s.id, s]));
   const P7SETS = (window.TP7 || []).map(s => ({ id: s.id, kind: s.kind, hard: !!s.hard, items: s.qs.map(([q, o, a, why, cat], k) => ({ type: "p7", id: s.id + "-" + (k + 1), sid: s.id, k, unit: "p7", q, o, a, why, cat })) }));
   const PQ6 = P6SETS.flatMap(s => s.items), PQ7 = P7SETS.flatMap(s => s.items);
+  const DG = window.TDIAG || [], DGI = Object.fromEntries(DG.map(d => [d.id, d]));
   const ITEM = Object.fromEntries(QS.concat(ES, PQ6, PQ7).map(x => [x.id, x]));
   const KEY = "toeic-daily-v2", OLDKEY = "toeic-daily-v1";
   const INT = [1, 3, 7, 16, 35, 90];
@@ -107,6 +108,7 @@
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
+    next: '<path d="M9 5l7 7-7 7"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
@@ -152,6 +154,14 @@
     think: `<path d="M24 7c10 0 17 6 17 14s-7 14-17 14c-2 0-4 0-6-1l-7 4 2-7c-4-3-6-6-6-10 0-8 7-14 17-14z" fill="${PA}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M19.5 17.5q0-4.5 4.5-4.5t4.5 4q0 3-4.5 4.5v2.5" stroke="${PT}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="29" r="2" fill="${PT}"/><circle cx="8" cy="42" r="2.6" fill="${PA}" stroke="${INK}" stroke-width="2"/>`,
     memo: `<path d="M10 7h22l7 7v27H10z" fill="${PA}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 7v7h7" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 21l12 12M30 21L18 33" stroke="${PT}" stroke-width="3.4" stroke-linecap="round"/>`
   };
+  // 도표 썸네일 (같은 선 굵기)
+  const SO = `stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`, SF = "var(--soft)";
+  Object.assign(art, {
+    mind: `<path d="M24 24L10 11M24 24L38 11M24 24L10 37M24 24L38 37" ${SO} fill="none"/><circle cx="10" cy="11" r="5" fill="${PT}" ${SO}/><circle cx="38" cy="11" r="5" fill="${SF}" ${SO}/><circle cx="10" cy="37" r="5" fill="${SF}" ${SO}/><circle cx="38" cy="37" r="5" fill="${PT}" ${SO}/><circle cx="24" cy="24" r="8.5" fill="${PA}" ${SO}/><circle cx="24" cy="24" r="3" fill="${PT}"/>`,
+    table: `<rect x="7" y="9" width="34" height="30" rx="5" fill="${PA}" ${SO}/><path d="M7 14a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v4H7z" fill="${PT}" ${SO}/><path d="M19 18v21M30 18v21M7 25.5h34M7 32.5h34" ${SO} fill="none"/><rect x="21" y="27.5" width="7" height="3" rx="1.2" fill="${PT}"/>`,
+    flow: `<rect x="14" y="4" width="20" height="9" rx="4" fill="${PA}" ${SO}/><path d="M24 13v4" ${SO}/><path d="M24 17l8 6-8 6-8-6z" fill="${SF}" ${SO}/><path d="M16 23H10v9M32 23h6v9" ${SO} fill="none"/><rect x="4" y="33" width="13" height="9" rx="3.5" fill="${PT}" ${SO}/><rect x="31" y="33" width="13" height="9" rx="3.5" fill="${PA}" ${SO}/>`,
+    cards: `<rect x="5" y="12" width="15" height="24" rx="4" fill="${SF}" ${SO}/><rect x="16.5" y="8" width="15" height="28" rx="4" fill="${PA}" ${SO}/><rect x="28" y="12" width="15" height="24" rx="4" fill="${PT}" ${SO}/><path d="M20 15h8M20 20h8M20 25h5" ${SO}/>`
+  });
   const drawn = (name, cls = "art") => `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">${art[name]}</svg>`;
   // 픽셀 도장 (해바라기씨 모양 8×8)
   const PIX = ["...##...", "..#..#..", ".#.##.#.", ".#.##.#.", ".#.##.#.", ".#.##.#.", "..#..#..", "...##..."];
@@ -269,6 +279,8 @@
       <header class="top"><h1>문법</h1></header>
       <p class="small muted" style="margin:0 4px 6px">단원을 누르면 설명과 규칙이 나와요. 연습에서 80% 이상 맞히면 1, 3, 7, 16, 35일 뒤에 복습 알림이 와요.</p>
       ${S.g.d ? "" : `<button class="btn block primary" data-act="diag">진단 테스트로 시작하기 (22문제)</button>`}
+      ${DG.length ? `<div class="stagehead">도표로 한눈에 <i>${DG.length}개 · 여러 단원을 묶어서</i></div>
+        <div class="dmap">${DG.map(d => `<a class="dtile" href="#chart/${d.id}">${drawn(d.th, "dth")}<span><b>${esc(d.t)}</b><span class="tiny muted">${esc(d.d)}</span></span></a>`).join("")}</div>` : ""}
       ${G.stages.map(([st, name]) => `<div class="stagehead">${st}단계 ${esc(name)} <i>${UNITS.filter(u => u.st === st).length}단원</i></div>
         <div class="umap">${UNITS.filter(u => u.st === st).map(u => { const s = unitState(u.id); return `<a class="utile" href="#unit/${u.id}"><span class="no">${u.id.slice(1)}</span><b>${esc(u.t)}</b><span class="tiny muted">${esc(u.d)}</span><span class="st ${due.has(u.id) ? "due" : s}">${due.has(u.id) ? "오늘 복습" : STATE[s]}</span></a>`; }).join("")}</div>`).join("")}
       ${S.g.d ? `<button class="btn block" data-act="diag" style="margin-top:16px">진단 테스트 다시 보기</button>` : ""}`);
@@ -290,9 +302,35 @@
       <section class="card easy"><h2>쉽게 말하면</h2>${u.easy.map(p => `<p>${md(p)}</p>`).join("")}
         <table class="gtable"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></section>
       <div class="tip" style="margin-bottom:14px"><span class="lbl">토익에서는</span>${md(u.tip)}</div>
+      ${(() => { const rel = DG.filter(d => d.units.includes(id)); return rel.length ? `<div class="drel"><span class="lbl">이 단원이 들어간 도표</span><div class="drel-row">${rel.map(d => `<a class="btn small" href="#chart/${d.id}">${drawn(d.th, "dth-s")}${esc(d.t)}</a>`).join("")}</div></div>` : ""; })()}
       <div class="rules">${rules.map((r, i) => { const ra = ruleAcc(r.id); return `<section class="card rule"><span class="lbl">규칙 ${i + 1}${ra === null ? "" : ` · 최근 ${Math.round(ra * 100)}%`}</span><h3>${esc(r.t)}</h3><p class="small">${esc(r.d)}</p>
         <div class="ex"><span class="lbl">예문</span>${esc(r.ex)}</div>
         <div class="trap"><span class="lbl">이렇게 틀려요</span><span class="bad">${esc(r.trap[0])}</span><br><span class="good">${esc(r.trap[1])}</span></div></section>`; }).join("")}</div>`);
+  }
+
+  /* ---------- 도표 ---------- */
+  const mdl = s => md(s).replace(/\n/g, "<br>");
+  function dgBlock(b) {
+    if (b.type === "mind") {
+      const rows = Math.ceil(b.br.length / 2);
+      return `<div class="mind" style="--rows:${rows}"><div class="mind-c" style="grid-row:1 / span ${rows}"><div class="mind-n"><b>${mdl(b.c)}</b>${b.sub ? `<span class="tiny">${esc(b.sub)}</span>` : ""}</div></div>
+        ${b.br.map((r, i) => `<div class="mind-b b${i % 4} ${i % 2 ? "r" : "l"}" style="grid-row:${Math.floor(i / 2) + 1}"><h3>${esc(r.t)}</h3><ul>${r.items.map(x => `<li>${md(x)}</li>`).join("")}</ul>${r.ex ? `<p class="mx">${md(r.ex)}</p>` : ""}</div>`).join("")}</div>`;
+    }
+    if (b.type === "flow") return `<div class="flow">${b.steps.map(s => `<div class="fstep"><div class="fq">${md(s.q)}</div><div class="fopts">${s.opts.map(([a, r]) => `<div class="fopt"><span class="fa">${md(a)}</span><span class="fr">${md(r)}</span></div>`).join("")}</div></div>${s.go ? `<div class="fgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg><span>${md(s.go)}</span></div>` : ""}`).join("")}${b.end ? `<div class="fend">${md(b.end)}</div>` : ""}</div>`;
+    if (b.type === "table") return `<div class="tscroll"><table class="gtable dtable ${b.head.length > 3 ? "wide" : ""}"><thead><tr>${b.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map((c, i) => i === 0 && b.rh !== false ? `<th scope="row">${mdl(c)}</th>` : `<td>${mdl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    if (b.type === "cards") return `<div class="dcards">${b.items.map(c => `<div class="dcard"><h3>${esc(c.t)}</h3>${c.d ? `<p class="tiny muted">${esc(c.d)}</p>` : ""}<ul>${c.list.map(x => `<li>${md(x)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+    if (b.type === "note") return `<ul class="tips">${b.items.map(x => `<li>${md(x)}</li>`).join("")}</ul>`;
+    return "";
+  }
+  function viewChart(id) {
+    const d = DGI[id]; if (!d) { location.hash = "#grammar"; return; }
+    const k = DG.indexOf(d), prev = DG[(k + DG.length - 1) % DG.length], nxt = DG[(k + 1) % DG.length];
+    page("grammar", `
+      <header class="top"><a class="iconbtn" href="#grammar" aria-label="뒤로">${svg("back")}</a><h1>${esc(d.t)}</h1><span style="width:42px"></span></header>
+      <p class="muted" style="text-align:center;margin:0 0 12px">${esc(d.d)}</p>
+      ${d.blocks.map(b => b.type === "note" ? `<div class="tip dnote"><span class="lbl">꼭 기억할 것</span>${dgBlock(b)}</div>` : `<section class="card dblock">${b.cap ? `<h2>${esc(b.cap)}</h2>` : ""}${dgBlock(b)}</section>`).join("")}
+      <section class="card"><h2>관련 단원</h2><div class="dunits">${d.units.filter(u => U[u]).map(u => `<a class="dunit" href="#unit/${u}"><span class="no">${u.slice(1)}</span><b>${esc(U[u].t)}</b><span class="st ${unitState(u)}">${STATE[unitState(u)]}</span></a>`).join("")}</div></section>
+      <div class="btns2"><a class="btn" href="#chart/${prev.id}">${svg("back")}${esc(prev.t)}</a><a class="btn" href="#chart/${nxt.id}">${esc(nxt.t)}${svg("next")}</a></div>`);
   }
 
   /* ---------- 문제 고르기 ---------- */
@@ -767,6 +805,7 @@
     switch (r) {
       case "grammar": viewGrammar(); break;
       case "unit": viewUnit(a); break;
+      case "chart": viewChart(a); break;
       case "quiz": viewQuiz(); break;
       case "run": viewRun(); break;
       case "notes": viewNotes(a); break;
