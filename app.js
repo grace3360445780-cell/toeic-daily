@@ -108,36 +108,55 @@
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
   };
   const svg = (name, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[name]}</svg>`;
+  // 콩이는 어두운 화면에서도 색이 그대로입니다
+  const H = { ink: "var(--h-ink)", edge: "var(--h-edge)", pt: "var(--h-point)", pa: "var(--h-paper)", fur: "var(--h-fur)", fur2: "var(--h-fur2)" };
   function hamster(mood, cls) {
-    const ink = "#3D2A2A";
+    // 둥근 몸, 얇은 윤곽, 배 위에 모은 두 손. 보카 데일리 보리와 토익 데일리 콩이는 색만 달라요
+    const E = H.edge, EY = H.ink, PT = H.pt, PA = H.pa, FUR = H.fur, FUR2 = H.fur2;
+    const ln = `stroke="${E}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
     const eyes = {
-      happy: `<circle cx="45" cy="62" r="4.6" fill="${ink}"/><circle cx="75" cy="62" r="4.6" fill="${ink}"/><circle cx="46.6" cy="60.4" r="1.5" fill="#fff"/><circle cx="76.6" cy="60.4" r="1.5" fill="#fff"/>`,
-      cheer: `<path d="M40 64q5-7 10 0M70 64q5-7 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-      sleep: `<path d="M40 62q5 5 10 0M70 62q5 5 10 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-      sad: `<circle cx="45" cy="63" r="4" fill="${ink}"/><circle cx="75" cy="63" r="4" fill="${ink}"/><path d="M39 57l9-4M81 57l-9-4" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`
+      happy: `<ellipse cx="46" cy="64" rx="4.3" ry="5" fill="${EY}"/><ellipse cx="74" cy="64" rx="4.3" ry="5" fill="${EY}"/><circle cx="47.6" cy="62" r="1.6" fill="#fff"/><circle cx="75.6" cy="62" r="1.6" fill="#fff"/>`,
+      cheer: `<path d="M41 65q5-7 10 0M69 65q5-7 10 0" stroke="${EY}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+      sleep: `<path d="M41 63q5 5 10 0M69 63q5 5 10 0" stroke="${EY}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+      sad: `<ellipse cx="46" cy="65" rx="4" ry="4.6" fill="${EY}"/><ellipse cx="74" cy="65" rx="4" ry="4.6" fill="${EY}"/><circle cx="47.4" cy="63.4" r="1.4" fill="#fff"/><circle cx="75.4" cy="63.4" r="1.4" fill="#fff"/><path d="M40 57.5l8-3M80 57.5l-8-3" ${ln}/>`
     }[mood];
     const mouth = {
-      happy: `<path d="M54 75q6 6 12 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
-      cheer: `<path d="M52 74q8 12 16 0z" fill="#C2475F" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`,
-      sleep: `<ellipse cx="60" cy="77" rx="3" ry="2.4" fill="${ink}"/>`,
-      sad: `<path d="M54 79q6-5 12 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+      happy: `<path d="M54 75q3 4 6 0q3 4 6 0" ${ln} fill="none"/>`,
+      cheer: `<path d="M54 74q6 10 12 0z" fill="${PT}" ${ln}/>`,
+      sleep: `<ellipse cx="60" cy="77" rx="2.4" ry="2" fill="${E}"/>`,
+      sad: `<path d="M55 79q5-4 10 0" ${ln} fill="none"/>`
     }[mood];
     const deco = mood === "cheer"
-      ? `<path d="M14 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFC94D"/><path d="M104 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#7FB0FF"/>`
-      : mood === "sleep" ? `<text x="92" y="30" font-size="16" font-family="Jua, sans-serif" fill="#9A8AA8">z</text><text x="102" y="18" font-size="12" font-family="Jua, sans-serif" fill="#9A8AA8">z</text>`
-      : mood === "sad" ? `<path d="M86 68q2 5 0 8q-2-3 0-8z" fill="#7FB7FF"/>` : "";
+      ? `<path d="M10 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="${PT}"/><path d="M108 14l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="${PT}"/>`
+      : mood === "sleep" ? `<text x="96" y="24" font-size="15" font-family="Jua, sans-serif" fill="${E}">z</text><text x="106" y="13" font-size="11" font-family="Jua, sans-serif" fill="${E}">z</text>`
+      : mood === "sad" ? `<path d="M86 69q3 5 0 8.5q-3-3.5 0-8.5z" fill="#fff" ${ln} stroke-width="1.6"/>` : "";
     return `<svg class="${cls || "mascot"}" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="33" cy="32" r="13" fill="#A9B4C6"/><circle cx="33" cy="32" r="7" fill="#FFC2CF"/>
-      <circle cx="87" cy="32" r="13" fill="#A9B4C6"/><circle cx="87" cy="32" r="7" fill="#FFC2CF"/>
-      <ellipse cx="60" cy="70" rx="45" ry="41" fill="#D3DAE6"/><ellipse cx="60" cy="84" rx="29" ry="24" fill="#FFFFFF"/>
-      <ellipse cx="35" cy="74" rx="7.5" ry="4.8" fill="#FF9EB1" opacity=".75"/><ellipse cx="85" cy="74" rx="7.5" ry="4.8" fill="#FF9EB1" opacity=".75"/>
-      ${eyes}<ellipse cx="60" cy="70" rx="3.4" ry="2.4" fill="#E07A8F"/>${mouth}
-      <rect x="45" y="90" width="30" height="20" rx="4" fill="#fff" stroke="#A9B4C6" stroke-width="2"/><path d="M51 97h18M51 103h11" stroke="#5B93E8" stroke-width="2.4" stroke-linecap="round"/>
-      <ellipse cx="44" cy="99" rx="7" ry="6" fill="#A9B4C6"/><ellipse cx="76" cy="99" rx="7" ry="6" fill="#A9B4C6"/>${deco}</svg>`;
+      <ellipse cx="32" cy="36" rx="11" ry="10.5" fill="${FUR2}" ${ln}/><ellipse cx="32" cy="37" rx="5.5" ry="5" fill="${PT}" opacity=".45"/>
+      <ellipse cx="88" cy="36" rx="11" ry="10.5" fill="${FUR2}" ${ln}/><ellipse cx="88" cy="37" rx="5.5" ry="5" fill="${PT}" opacity=".45"/>
+      <ellipse cx="42" cy="110" rx="8.5" ry="5" fill="${FUR2}" ${ln}/><ellipse cx="78" cy="110" rx="8.5" ry="5" fill="${FUR2}" ${ln}/>
+      <ellipse cx="60" cy="70" rx="44" ry="41" fill="${FUR}" ${ln}/>
+      <path d="M60 60c19 0 32 11 32 26s-14 22-32 22-32-7-32-22 13-26 32-26z" fill="${PA}"/>
+      <ellipse cx="32" cy="77" rx="7" ry="4.5" fill="${PT}" opacity=".35"/><ellipse cx="88" cy="77" rx="7" ry="4.5" fill="${PT}" opacity=".35"/>
+      ${eyes}<ellipse cx="60" cy="71" rx="3" ry="2.2" fill="${PT}"/>${mouth}
+      <ellipse cx="51" cy="94" rx="6" ry="5" fill="${FUR2}" ${ln}/><ellipse cx="69" cy="94" rx="6" ry="5" fill="${FUR2}" ${ln}/>
+      ${deco}</svg>`;
   }
+  // 작은 손그림: 해바라기씨(연속), 생각 풍선(감 정답), 쪽지(오답)
+  const INK = "var(--edge)", PT = "var(--point)", PA = "var(--paper)";
+  const art = {
+    seed: `<path d="M24 6c8 6 11 18 7 28-2 5-5 8-7 8s-5-3-7-8C13 24 16 12 24 6z" fill="${INK}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 12v25M19.5 17q-1.5 9 1 18M28.5 17q1.5 9-1 18" stroke="${PA}" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="21" cy="15" rx="1.6" ry="3" fill="${PT}" opacity=".9"/>`,
+    think: `<path d="M24 7c10 0 17 6 17 14s-7 14-17 14c-2 0-4 0-6-1l-7 4 2-7c-4-3-6-6-6-10 0-8 7-14 17-14z" fill="${PA}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M19.5 17.5q0-4.5 4.5-4.5t4.5 4q0 3-4.5 4.5v2.5" stroke="${PT}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="29" r="2" fill="${PT}"/><circle cx="8" cy="42" r="2.6" fill="${PA}" stroke="${INK}" stroke-width="2"/>`,
+    memo: `<path d="M10 7h22l7 7v27H10z" fill="${PA}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 7v7h7" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 21l12 12M30 21L18 33" stroke="${PT}" stroke-width="3.4" stroke-linecap="round"/>`
+  };
+  const drawn = (name, cls = "art") => `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">${art[name]}</svg>`;
+  // 픽셀 도장 (해바라기씨 모양 8×8)
+  const PIX = ["...##...", "..#..#..", ".#.##.#.", ".#.##.#.", ".#.##.#.", ".#.##.#.", "..#..#..", "...##..."];
+  const pixel = (cls = "pix") => `<svg class="${cls}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${PIX.map((row, y) =>
+    [...row].map((ch, x) => ch === "#" ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : "").join("")).join("")}</svg>`;
 
   /* ---------- 공통 UI ---------- */
   let toastTimer;
@@ -147,10 +166,11 @@
   function nav(active) {
     const items = [["home", "홈", "home"], ["grammar", "문법", "book"], ["quiz", "문제", "quiz"], ["notes", "노트", "note"]];
     const wc = Object.keys(S.wrong).filter(id => ITEM[id]).length;
-    return `<nav class="tabbar">${items.map(([r, label, icon]) => `<a href="#${r}" class="${active === r ? "on" : ""}">${svg(icon)}<span>${label}</span>${r === "notes" && wc ? `<b class="badge">${wc}</b>` : ""}</a>`).join("")}</nav>`;
+    return `<nav class="tabbar"><div class="rail-logo">${hamster("happy", "rail-ham")}</div>${items.map(([r, label, icon]) => `<a href="#${r}" class="${active === r ? "on" : ""}">${svg(icon)}<span>${label}</span>${r === "notes" && wc ? `<b class="badge">${wc > 99 ? "99+" : wc}</b>` : ""}</a>`).join("")}
+      <button class="rail-gear" data-act="settings" aria-label="설정">${svg("gear")}<span>설정</span></button></nav>`;
   }
   function page(active, inner) { app().innerHTML = `<main class="page">${inner}</main>${nav(active)}`; window.scrollTo(0, 0); }
-  const bar = (p, color) => `<div class="bar"><i style="width:${p}%${color ? ";background:" + color : ""}"></i></div>`;
+  const bar = p => `<div class="bar"><i style="width:${p}%"></i></div>`;
   function applyTheme() {
     const t = S.set.theme, root = document.documentElement;
     if (t === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
@@ -206,21 +226,28 @@
     const nq = Object.keys(S.qa).length;
     const needBackup = nq >= 30 && daysBetween(S.set.lastBackup || Object.keys(S.day).sort()[0] || today(), today()) >= 14;
     page("home", `
-      <header class="top"><h1>토익 데일리</h1><a class="iconbtn" href="#stats" aria-label="통계">${svg("chart")}</a><button class="iconbtn" data-act="settings" aria-label="설정">${svg("gear")}</button></header>
+      <header class="top"><h1>토익 데일리</h1><a class="iconbtn" href="#stats" aria-label="통계">${svg("chart")}</a><button class="iconbtn only-phone" data-act="settings" aria-label="설정">${svg("gear")}</button></header>
+      <div class="home-grid"><div class="col">
       ${resumeCard()}
       <section class="card hero">
-        <div class="bubble">${msg}</div>
+        <div class="hero-txt"><div class="bubble">${msg}</div>
         ${ddText ? `<div class="ddline">${ddText}</div>` : `<button class="ddline" data-act="settings" style="border:0;background:none;padding:0;cursor:pointer;text-decoration:underline">시험일 정하기</button>`}
-        <div class="hero-num"><div><b>${td.q}</b><span>오늘 푼 문제</span></div><div><b>${td.q ? pct(td.ok, td.q) : 0}%</b><span>정답률</span></div></div>
+        <div class="hero-num"><div><b>${td.q}</b><span>오늘 푼 문제</span></div><div><b>${td.q ? pct(td.ok, td.q) : 0}%</b><span>정답률</span></div></div></div>
         <button class="btn block primary" data-act="quick-smart">오늘의 Part 5 10문제</button>
         ${hamster(mood, "mascot bob")}
       </section>
       <div class="stats">
-        <div class="stat"><span class="em">🔥</span><b>${st}</b><span>연속 학습일</span></div>
-        <div class="stat"><span class="em">🤔</span><b>${td.gam}</b><span>오늘 감 정답</span></div>
-        <a class="stat" href="#notes"><span class="em">📝</span><b>${wc}</b><span>오답 노트</span></a>
+        <div class="stat">${drawn("seed")}<b>${st}</b><span>연속 학습일</span></div>
+        <div class="stat">${drawn("think")}<b>${td.gam}</b><span>오늘 감 정답</span></div>
+        <a class="stat" href="#notes">${drawn("memo")}<b>${wc}</b><span>오답 노트</span></a>
       </div>
       ${needBackup ? `<section class="card"><b>백업할 때가 됐어요</b><p class="small muted">기록은 이 기기에만 있어요. 2주에 한 번 파일로 저장해 두세요.</p><button class="btn block primary" data-act="export">백업 파일 저장</button></section>` : ""}
+      <section class="card">
+        <h2>최근 7일</h2>
+        <div class="week">${week.map(x => `<div class="wk ${x.today ? "today" : ""}"><em>${x.n ? (x.n >= 20 ? pixel() : "") + x.n : ""}</em><div class="wkbar"><i style="height:${pct(x.n, mx)}%"></i></div><span>${x.label}</span></div>`).join("")}</div>
+        <p class="tiny muted" style="margin-top:8px">푼 문제 수예요. 20문제 넘게 푼 날은 ${pixel("pix inl")} 도장!</p>
+      </section>
+      </div><div class="col">
       <section class="card">
         <h2>문법</h2>
         ${due.length ? `<p class="small">오늘 복습할 단원 <b>${due.length}개</b></p>${due.slice(0, 3).map(id => `<a class="btn block" href="#unit/${id}">${esc(U[id].t)} 복습</a>`).join("")}` : ""}
@@ -232,11 +259,7 @@
         <ul class="weaklist">${weak.map(id => { const a = unitAcc(id); return `<li><a href="#unit/${id}"><div class="row-between"><span>${esc(U[id].t)}</span><span class="small muted">${a.acc === null ? "아직 기록 없음" : a.acc + "%"}</span></div>${bar(a.acc || 0)}</a></li>`; }).join("")}</ul>
         <button class="btn block" data-act="quick-weak">약한 단원만 10문제</button>
       </section>
-      <section class="card">
-        <h2>최근 7일</h2>
-        <div class="week">${week.map(x => `<div class="wk ${x.today ? "today" : ""}"><em>${x.n ? (x.n >= 20 ? "🌸 " : "") + x.n : ""}</em><div class="wkbar"><i style="height:${pct(x.n, mx)}%"></i></div><span>${x.label}</span></div>`).join("")}</div>
-        <p class="tiny muted" style="margin-top:8px">푼 문제 수예요. 20문제 넘게 푼 날은 🌸 도장!</p>
-      </section>`);
+</div></div>`);
   }
 
   /* ---------- 문법 지도 ---------- */
@@ -267,9 +290,9 @@
       <section class="card easy"><h2>쉽게 말하면</h2>${u.easy.map(p => `<p>${md(p)}</p>`).join("")}
         <table class="gtable"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></section>
       <div class="tip" style="margin-bottom:14px"><span class="lbl">토익에서는</span>${md(u.tip)}</div>
-      ${rules.map((r, i) => { const ra = ruleAcc(r.id); return `<section class="card rule"><span class="lbl">규칙 ${i + 1}${ra === null ? "" : ` · 최근 ${Math.round(ra * 100)}%`}</span><h3>${esc(r.t)}</h3><p class="small">${esc(r.d)}</p>
+      <div class="rules">${rules.map((r, i) => { const ra = ruleAcc(r.id); return `<section class="card rule"><span class="lbl">규칙 ${i + 1}${ra === null ? "" : ` · 최근 ${Math.round(ra * 100)}%`}</span><h3>${esc(r.t)}</h3><p class="small">${esc(r.d)}</p>
         <div class="ex"><span class="lbl">예문</span>${esc(r.ex)}</div>
-        <div class="trap"><span class="lbl">이렇게 틀려요</span><span class="bad">${esc(r.trap[0])}</span><br><span class="good">${esc(r.trap[1])}</span></div></section>`; }).join("")}`);
+        <div class="trap"><span class="lbl">이렇게 틀려요</span><span class="bad">${esc(r.trap[0])}</span><br><span class="good">${esc(r.trap[1])}</span></div></section>`; }).join("")}</div>`);
   }
 
   /* ---------- 문제 고르기 ---------- */
@@ -339,8 +362,11 @@
   }
   const docHtml = (set, d, i) => `<section class="card passage"><span class="lbl">${set.docs.length > 1 ? `지문 ${i + 1} · ` : ""}${esc(d.type)}</span>${d.head ? `<div class="phead">${pre(d.head)}</div>` : ""}<div class="ptext">${wrapW(d.body)}</div></section>`;
   function docsHtml(set) { return set.docs.map((d, i) => docHtml(set, d, i)).join(""); }
+  /* 아이패드처럼 넓은 화면에서는 지문과 문제를 나란히 보여줘요 */
+  const WIDE = window.matchMedia ? window.matchMedia("(min-width: 768px)") : { matches: false };
   function viewRun() {
     if (!RUN) { location.hash = "#quiz"; return; }
+    const wide = WIDE.matches;
     if (RUN.i >= RUN.items.length) return viewResult();
     const cur = RUN.items[RUN.i], it = cur.x, n = RUN.items.length;
     const group = it.pid || it.sid || it.id;
@@ -355,7 +381,7 @@
     const optsHtml = (labels, act) => `<div class="opts">${cur.order.map((oi, k) => {
       let cls = ""; if (RUN.pick !== null) { if (showAns && oi === it.a) cls = "correct"; else if (showAns && oi === RUN.pick) cls = "wrong"; else if (oi === RUN.pick) cls = "picked"; }
       return `<button class="opt ${cls}" data-act="${act}" data-v="${oi}" ${RUN.stage !== "answer" ? "disabled" : ""}><span class="lt">${LT[k]}</span><span>${esc(labels[oi])}</span></button>`; }).join("")}</div>`;
-    let body = "";
+    let body = "", left = "";
     if (it.type === "p5") {
       body = `<section class="card"><p class="qtag">${it.unit === "voc" ? "Part 5 · 어휘" : "Part 5 · " + esc(U[it.unit].t)}${wtag}</p><div class="qtext">${blank(it.q)}</div></section>${optsHtml(it.o, "pick")}`;
       if (RUN.stage === "reason") {
@@ -371,21 +397,22 @@
         return `<button class="seg-u ${cls}" data-act="epick" data-v="${si}" ${RUN.stage !== "answer" ? "disabled" : ""}>${esc(s.t)}<span class="lt">${L}</span></button>`; }).join("")}</div></section>`;
     } else if (it.type === "p6") {
       const p = P6[it.pid], fills = RUN.fills[it.pid] || {};
-      body = passageHtml(p, it.k, fills) + `<section class="card qcard" id="qcard"><p class="qtag">Part 6 · 빈칸 (${it.k + 1}) · ${esc(it.kind)}${wtag}</p><div class="qtext">${it.kind === "문장" ? "빈칸에 들어갈 가장 알맞은 문장을 고르세요." : "빈칸에 들어갈 가장 알맞은 말을 고르세요."}</div></section>${optsHtml(it.o, "pick")}`;
+      left = passageHtml(p, it.k, fills);
+      body = `<section class="card qcard" id="qcard"><p class="qtag">Part 6 · 빈칸 (${it.k + 1}) · ${esc(it.kind)}${wtag}</p><div class="qtext">${it.kind === "문장" ? "빈칸에 들어갈 가장 알맞은 문장을 고르세요." : "빈칸에 들어갈 가장 알맞은 말을 고르세요."}</div></section>${optsHtml(it.o, "pick")}`;
     } else {
       const set = P7[it.sid], nq = set.qs.length;
       const qHtml = `<section class="card qcard" id="qcard"><p class="qtag">Part 7 · ${set.kind === "single" ? "단일 지문" : set.kind === "double" ? "이중 지문" : "삼중 지문"} · ${it.k + 1}/${nq} · ${esc(it.cat)}${wtag}</p><div class="qtext">${pre(it.q)}</div></section>${optsHtml(it.o, "pick")}`;
-      if (set.docs.length === 1) body = docsHtml(set) + qHtml;
+      if (wide || set.docs.length === 1) { left = docsHtml(set); body = qHtml; }
       else {
         const v = RUN.view || "d0";
         const tabs = `<div class="ptabs">${set.docs.map((d, i) => `<button data-act="pview" data-v="d${i}" class="${v === "d" + i ? "on" : ""}">지문 ${i + 1}<small>${esc(d.type)}</small></button>`).join("")}<button data-act="pview" data-v="q" class="q ${v === "q" ? "on" : ""}">문제<small>${it.k + 1} / ${nq}</small></button></div>`;
         body = tabs + (v === "q" ? qHtml : docHtml(set, set.docs[+v.slice(1)], +v.slice(1)) + `<button class="btn block primary" data-act="pview" data-v="${+v.slice(1) + 1 < set.docs.length ? "d" + (+v.slice(1) + 1) : "q"}">${+v.slice(1) + 1 < set.docs.length ? `다음 지문 (지문 ${+v.slice(1) + 2})` : "문제 보기"}</button>`);
       }
     }
-    if (showAns && !(it.type === "p7" && P7[it.sid].docs.length > 1 && RUN.view !== "q")) {
+    if (showAns && !(it.type === "p7" && !wide && P7[it.sid].docs.length > 1 && RUN.view !== "q")) {
       const r = RUN.res[RUN.res.length - 1], rule = RULE[it.rule];
       const vcls = !r.ok ? "v-bad" : r.gam ? "v-gam" : "v-good";
-      const vt = !r.ok ? "아쉬워요 😢" : r.gam ? "감 정답 🤔 답은 맞았지만 이유가 달라요" : "정답! 🎉";
+      const vt = !r.ok ? svg("x") + " 아쉬워요" : r.gam ? drawn("think", "art inline") + " 감 정답: 답은 맞았지만 이유가 달라요" : svg("check") + " 정답!";
       body += `<section class="card verdict pop ${vcls}"><div class="vh">${vt}</div>
         ${it.type === "err" ? `<p class="small">고친 말: <b class="good">${esc(it.fix)}</b></p>` : ""}
         <p class="small">${esc(it.why)}</p>
@@ -394,9 +421,11 @@
           <button class="iconbtn star ${S.star[it.id] ? "on" : ""}" data-act="star" data-v="${it.id}" aria-label="별표">${svg("star")}</button></div></section>
         <button class="btn block primary" data-act="next">${RUN.i + 1 < n ? "다음 (Enter)" : "결과 보기"}</button>`;
     }
-    app().innerHTML = `<main class="page run">${head}${body}</main>`;
+    const split = wide && left, oldDocs = $(".sdocs"), keep = !newGroup && oldDocs ? oldDocs.scrollTop : 0;
+    app().innerHTML = `<main class="page run${split ? " wide" : ""}">${head}${split ? `<div class="split"><div class="sdocs">${left}</div><div class="sq">${body}</div></div>` : left + body}</main>`;
+    if (split && keep) $(".sdocs").scrollTop = keep;
     if (newGroup || RUN.viewChanged) window.scrollTo(0, 0);
-    else if (RUN.stage === "answer") { const q = $("#qcard"); if (q) q.scrollIntoView({ block: "center" }); }
+    else if (RUN.stage === "answer" && !split) { const q = $("#qcard"); if (q) q.scrollIntoView({ block: "center" }); }
     RUN.viewChanged = false;
     tick();
   }
@@ -490,7 +519,7 @@
     const modes = [["smart", "똑똑하게", "오답, 감 정답, 약한 규칙을 먼저"], ["weak", "약한 단원만", weakUnits().map(id => U[id].t).slice(0, 3).join(", ") + " 등"], ["new", "안 푼 문제만", `${QS.length - seen}문제 남음`], ["wrong", "오답 노트만", `${wc}문제`], ["random", "무작위", "전체에서 골고루"]];
     page("quiz", `
       <header class="top"><h1>문제</h1></header>
-      <section class="card">
+      <div class="qgrid"><section class="card">
         <div class="row-between"><h2 style="margin:0">Part 5 · 단문 빈칸</h2><span class="small muted">${seen} / ${QS.length} 풀이</span></div>
         ${bar(pct(seen, QS.length))}
         <div class="field" style="margin-top:12px">범위 ${seg("kind", s.kind, [["all", "전체"], ["gram", "문법"], ["voc", "어휘"], ["hard", "고난도"]])}</div>
@@ -531,7 +560,7 @@
         <h2>RC 하프 테스트</h2>
         <p class="small muted">Part 5 15문제 + Part 6 지문 2개 + Part 7 단일 2세트, 이중·삼중 1세트. 실제 RC의 약 3분의 1 분량이고 목표 시간을 함께 보여줘요.</p>
         <button class="btn block primary" data-act="half">하프 테스트 시작</button>
-      </section>`);
+      </section></div>`);
   }
 
   /* ---------- 노트 ---------- */
@@ -745,8 +774,48 @@
       default: viewHome();
     }
   }
-  window.addEventListener("hashchange", () => { closeSheet(); route(); });
-  applyTheme(); route();
+  /* ---------- 뒤로가기 (안드로이드): 홈에서 두 번 연속 누르면 앱이 닫혀요 ----------
+     기록마다 번호(i)를 붙여 앞으로 간 건지 뒤로 간 건지 구분합니다.
+     홈 위에는 '가드' 기록(g)을 하나 얹어 두고, 뒤로가기로 가드가 빠지면 안내만 띄워요.
+     2초 안에 한 번 더 누르면 남은 기록이 없어 앱이 닫히고, 2초가 지나면 가드를 다시 얹습니다.
+     다른 화면에서 홈으로 갈 때는 가드까지 기록을 되감아서, 홈에서 뒤로가기 두 번이면 늘 닫히게 해요. */
+  const isHome = () => ((location.hash.slice(1) || "home").split("/")[0] || "home") === "home";
+  let lastI = null, guardAt = -1, homeAt = -1, jumpTo = -1, rearm = null;
+  function guard() {
+    if (!isHome() || (history.state && history.state.g)) return;
+    const i = (history.state && history.state.i != null ? history.state.i : -1) + 1;
+    history.pushState({ i, g: 1 }, ""); lastI = guardAt = i; homeAt = i - 1;
+  }
+  // 0: 할 일 없음, 1: 화면 그리기 + 가드, 2: 화면만 그리기
+  function sync() {
+    const s = history.state;
+    if (!s || s.i == null) {                       // 앞으로 이동해서 새로 생긴 기록
+      const i = lastI == null ? 0 : lastI + 1;
+      history.replaceState({ i }, ""); lastI = i;
+      if (guardAt >= i) guardAt = -1;
+      if (homeAt >= i) homeAt = -1;
+      const to = guardAt >= 0 ? guardAt : homeAt;
+      if (isHome() && to >= 0) { jumpTo = to; history.go(to - i); return 2; }   // 홈까지 되감기
+      return 1;
+    }
+    if (s.i === lastI) return 0;                   // 같은 이동을 두 번 받은 경우 (popstate + hashchange)
+    const back = lastI != null && s.i < lastI; lastI = s.i;
+    if (jumpTo >= 0 && s.i === jumpTo) { jumpTo = -1; return 1; }     // 되감기가 끝났어요
+    if (s.g) { guardAt = s.i; return 1; }
+    if (back && isHome()) {                        // 가드를 지나 홈 맨 아래로 왔어요
+      guardAt = -1; closeSheet(); toast("한 번 더 누르면 앱이 닫혀요");
+      clearTimeout(rearm); rearm = setTimeout(guard, 2000);
+      return 2;
+    }
+    return 1;
+  }
+  function onNav() { const r = sync(); if (!r) return; closeSheet(); route(); if (r === 1) guard(); }
+  window.addEventListener("popstate", onNav);
+  window.addEventListener("hashchange", onNav);
+  // 화면 폭이 바뀌면(아이패드 회전, 분할 화면) 풀이 화면을 다시 그려요
+  const onWide = () => { if (location.hash === "#run" && RUN) viewRun(); };
+  if (WIDE.addEventListener) WIDE.addEventListener("change", onWide); else if (WIDE.addListener) WIDE.addListener(onWide);
+  applyTheme(); sync(); route(); guard();
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     const hadSW = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
